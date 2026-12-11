@@ -1,84 +1,57 @@
 import SwiftUI
 
+/// Party analytics. All values are demo constants, so there is no ViewModel.
 struct DataScreen: View {
-    // Dummy data for party members
-    let partyMembers = [
+    private let partyMembers = [
         PartyMember(name: "Jeff", tasksCompleted: 12, moneyEarned: 1450.75),
         PartyMember(name: "Liyu", tasksCompleted: 8, moneyEarned: 980.50),
         PartyMember(name: "Timothy", tasksCompleted: 15, moneyEarned: 1890.25)
     ]
-    
+
+    private let stats = [
+        PartyStat(title: "Tasks Completed", value: "35", icon: "checkmark.circle.fill"),
+        PartyStat(title: "Amount Earned", value: "$4,321.50", icon: "dollarsign.circle.fill"),
+        PartyStat(title: "Active Bids", value: "8", icon: "hand.raised.fill"),
+        PartyStat(title: "Success Rate", value: "94%", icon: "chart.line.uptrend.xyaxis"),
+        PartyStat(title: "Avg Task Value", value: "$123.47", icon: "chart.bar.fill"),
+        PartyStat(title: "Total Hours", value: "127", icon: "clock.fill"),
+        PartyStat(title: "Win Streak", value: "12", icon: "flame.fill"),
+        PartyStat(title: "Response Time", value: "2.3h", icon: "timer")
+    ]
+
+    private let gridSpacing: CGFloat = 15
+    private var gridColumns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: gridSpacing), count: 2)
+    }
+
     var body: some View {
         VStack(spacing: 0) {
-            // Header (Matching TaskScreen style)
-            HStack {
-                VStack(alignment: .leading) {
-                    Text("Analytics")
-                        .font(.system(size: 14, weight: .medium, design: .rounded))
-                        .foregroundColor(.white.opacity(0.7))
-                    Text("Party Stats")
-                        .font(.system(size: 28, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
-                }
-                
-                Spacer()
-                
-                // Placeholder for consistency (e.g., refresh or just spacer)
-                // for now just keeping the alignment clean
-            }
-            .padding(.horizontal, 25)
-            .padding(.top, 10)
-            .padding(.bottom, 20)
-            
+            ScreenHeader(caption: "Analytics", title: "Party Stats")
+
             ScrollView {
                 VStack(spacing: 20) {
-                    // Party Members Section
                     VStack(alignment: .leading, spacing: 15) {
                         ForEach(partyMembers) { member in
                             PartyMemberCard(member: member)
                         }
                     }
 
-                    
-                    // Statistics Section
                     VStack(alignment: .leading, spacing: 15) {
                         Text("Overall Statistics")
                             .font(.headline)
-                            .foregroundColor(.white)
-                        
-                        // Stats Grid
-                        VStack(spacing: 15) {
-                            // Row 1
-                            HStack(spacing: 15) {
-                                StatCard(title: "Tasks Completed", value: "35", icon: "checkmark.circle.fill", color: .green)
-                                StatCard(title: "Amount Earned", value: "$4,321.50", icon: "dollarsign.circle.fill", color: .green)
-                            }
-                            
-                            // Row 2
-                            HStack(spacing: 15) {
-                                StatCard(title: "Active Bids", value: "8", icon: "hand.raised.fill", color: .green)
-                                StatCard(title: "Success Rate", value: "94%", icon: "chart.line.uptrend.xyaxis", color: .green)
-                            }
-                            
-                            // Row 3
-                            HStack(spacing: 15) {
-                                StatCard(title: "Avg Task Value", value: "$123.47", icon: "chart.bar.fill", color: .green)
-                                StatCard(title: "Total Hours", value: "127", icon: "clock.fill", color: .green)
-                            }
-                            
-                            // Row 4
-                            HStack(spacing: 15) {
-                                StatCard(title: "Win Streak", value: "12", icon: "flame.fill", color: .green)
-                                StatCard(title: "Response Time", value: "2.3h", icon: "timer", color: .green)
+                            .foregroundStyle(.white)
+
+                        LazyVGrid(columns: gridColumns, spacing: gridSpacing) {
+                            ForEach(stats) { stat in
+                                StatCard(stat: stat)
                             }
                         }
                     }
                 }
                 .padding(.horizontal, 25)
                 .padding(.top, 10)
-                
-                // Spacer for Floating Button / Tab Bar
-                Color.clear.frame(height: 80)
+
+                TabBarSpacer()
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -91,78 +64,38 @@ struct PartyMember: Identifiable {
     let id = UUID()
     let name: String
     let tasksCompleted: Int
-    let moneyEarned: Double
+    let moneyEarned: Decimal
 }
 
-struct PartyMemberCard: View {
+struct PartyStat: Identifiable {
+    var id: String { title }
+    let title: String
+    let value: String
+    let icon: String
+}
+
+private struct PartyMemberCard: View {
     let member: PartyMember
-    
+
     var body: some View {
         HStack(spacing: 15) {
-            // Profile Picture
-            ZStack {
-                Circle()
-                    .fill(
-                        LinearGradient(
-                            colors: [Color.green.opacity(0.6), Color.mint.opacity(0.4)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .frame(width: 70, height: 70)
-                
-                // Placeholder for profile picture - can be replaced with actual image
-                Text(String(member.name.prefix(1)))
-                    .font(.system(size: 32, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
-            }
-            .overlay(
-                Circle()
-                    .stroke(Color.white.opacity(0.3), lineWidth: 2)
-            )
-            .shadow(color: .green.opacity(0.3), radius: 8, x: 0, y: 4)
-            
-            // Member Info
+            avatar
+
             VStack(alignment: .leading, spacing: 8) {
-                // Name
                 Text(member.name)
                     .font(.system(size: 20, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
-                
-                // Stats Row
+                    .foregroundStyle(.white)
+
                 HStack(spacing: 20) {
-                    // Tasks Completed
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Tasks")
-                            .font(.system(size: 11, weight: .medium, design: .rounded))
-                            .foregroundColor(.white.opacity(0.6))
-                        HStack(spacing: 4) {
-                            Image(systemName: "checkmark.circle.fill")
-                                .font(.system(size: 12))
-                                .foregroundColor(.green)
-                            Text("\(member.tasksCompleted)")
-                                .font(.system(size: 16, weight: .semibold, design: .rounded))
-                                .foregroundColor(.white)
-                        }
+                    memberStat(label: "Tasks", icon: "checkmark.circle.fill", valueColor: .white) {
+                        Text(member.tasksCompleted, format: .number)
                     }
-                    
-                    // Money Earned
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Earned")
-                            .font(.system(size: 11, weight: .medium, design: .rounded))
-                            .foregroundColor(.white.opacity(0.6))
-                        HStack(spacing: 4) {
-                            Image(systemName: "dollarsign.circle.fill")
-                                .font(.system(size: 12))
-                                .foregroundColor(.green)
-                            Text(String(format: "$%.2f", member.moneyEarned))
-                                .font(.system(size: 16, weight: .semibold, design: .rounded))
-                                .foregroundColor(.green)
-                        }
+                    memberStat(label: "Earned", icon: "dollarsign.circle.fill", valueColor: .green) {
+                        Text(member.moneyEarned, format: .currency(code: "USD"))
                     }
                 }
             }
-            
+
             Spacer()
         }
         .padding(15)
@@ -172,42 +105,63 @@ struct PartyMemberCard: View {
                 .overlay(
                     RoundedRectangle(cornerRadius: 20)
                         .stroke(
-                            LinearGradient(
-                                colors: [Color.white.opacity(0.3), Color.clear],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            ),
+                            LinearGradient(colors: [.white.opacity(0.3), .clear], startPoint: .leading, endPoint: .trailing),
                             lineWidth: 1
                         )
                 )
         )
         .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
     }
+
+    private var avatar: some View {
+        ZStack {
+            Circle()
+                .fill(LinearGradient(colors: [.green.opacity(0.6), .mint.opacity(0.4)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                .frame(width: 70, height: 70)
+            Text(String(member.name.prefix(1)))
+                .font(.system(size: 32, weight: .bold, design: .rounded))
+                .foregroundStyle(.white)
+        }
+        .overlay(Circle().stroke(.white.opacity(0.3), lineWidth: 2))
+        .shadow(color: .green.opacity(0.3), radius: 8, x: 0, y: 4)
+    }
+
+    private func memberStat(label: String, icon: String, valueColor: Color, value: () -> Text) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label)
+                .font(.system(size: 11, weight: .medium, design: .rounded))
+                .foregroundStyle(.white.opacity(0.6))
+            HStack(spacing: 4) {
+                Image(systemName: icon)
+                    .font(.system(size: 12))
+                    .foregroundStyle(.green)
+                value()
+                    .font(.system(size: 16, weight: .semibold, design: .rounded))
+                    .foregroundStyle(valueColor)
+            }
+        }
+    }
 }
 
-struct StatCard: View {
-    let title: String
-    let value: String
-    let icon: String
-    let color: Color
-    
+private struct StatCard: View {
+    let stat: PartyStat
+
     var body: some View {
         VStack(spacing: 10) {
             HStack {
-                Image(systemName: icon)
+                Image(systemName: stat.icon)
                     .font(.system(size: 20))
-                    .foregroundColor(color)
+                    .foregroundStyle(.green)
                 Spacer()
             }
-            
+
             VStack(alignment: .leading, spacing: 4) {
-                Text(value)
+                Text(stat.value)
                     .font(.system(size: 24, weight: .bold, design: .rounded))
-                    .foregroundColor(.white)
-                
-                Text(title)
+                    .foregroundStyle(.white)
+                Text(stat.title)
                     .font(.system(size: 12, weight: .medium, design: .rounded))
-                    .foregroundColor(.white.opacity(0.7))
+                    .foregroundStyle(.white.opacity(0.7))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -216,10 +170,7 @@ struct StatCard: View {
         .background(
             RoundedRectangle(cornerRadius: 16)
                 .fill(.ultraThinMaterial)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16)
-                        .stroke(Color.white.opacity(0.3), lineWidth: 1)
-                )
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(.white.opacity(0.3), lineWidth: 1))
         )
         .shadow(color: .black.opacity(0.1), radius: 5, x: 0, y: 2)
     }
