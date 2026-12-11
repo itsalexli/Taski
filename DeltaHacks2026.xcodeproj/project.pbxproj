@@ -8,15 +8,10 @@
 
 /* Begin PBXBuildFile section */
 		3E3C982F2F13611D00508596 /* SolanaSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 3E3C982E2F13611D00508596 /* SolanaSwift */; };
-		5A02A6542F13C51F00BCD29A /* Algorithms in Frameworks */ = {isa = PBXBuildFile; productRef = 5A02A6532F13C51F00BCD29A /* Algorithms */; };
-		5A4A07522F1338B900FE5A5C /* MyTasksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A4A07512F1338B900FE5A5C /* MyTasksView.swift */; };
-		5A4A07542F134EC600FE5A5C /* SolanaService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A4A07532F134EC600FE5A5C /* SolanaService.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		5A373BAE2F12EBD800FFBF2F /* DeltaHacks2026.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DeltaHacks2026.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		5A4A07512F1338B900FE5A5C /* MyTasksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MyTasksView.swift; sourceTree = "<group>"; };
-		5A4A07532F134EC600FE5A5C /* SolanaService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SolanaService.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -45,7 +40,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				5A02A6542F13C51F00BCD29A /* Algorithms in Frameworks */,
 				3E3C982F2F13611D00508596 /* SolanaSwift in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -63,8 +57,6 @@
 		5A373BA52F12EBD800FFBF2F = {
 			isa = PBXGroup;
 			children = (
-				5A4A07532F134EC600FE5A5C /* SolanaService.swift */,
-				5A4A07512F1338B900FE5A5C /* MyTasksView.swift */,
 				5A373BB02F12EBD800FFBF2F /* DeltaHacks2026 */,
 				3E3C98412F136F1300508596 /* Frameworks */,
 				5A373BAF2F12EBD800FFBF2F /* Products */,
@@ -100,7 +92,6 @@
 			name = DeltaHacks2026;
 			packageProductDependencies = (
 				3E3C982E2F13611D00508596 /* SolanaSwift */,
-				5A02A6532F13C51F00BCD29A /* Algorithms */,
 			);
 			productName = DeltaHacks2026;
 			productReference = 5A373BAE2F12EBD800FFBF2F /* DeltaHacks2026.app */;
@@ -132,7 +123,6 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				3E3C982D2F13611D00508596 /* XCRemoteSwiftPackageReference "solana-swift" */,
-				5A02A6522F13C51F00BCD29A /* XCRemoteSwiftPackageReference "swift-algorithms" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 5A373BAF2F12EBD800FFBF2F /* Products */;
@@ -159,8 +149,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				5A4A07542F134EC600FE5A5C /* SolanaService.swift in Sources */,
-				5A4A07522F1338B900FE5A5C /* MyTasksView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -386,14 +374,6 @@
 				minimumVersion = 5.0.0;
 			};
 		};
-		5A02A6522F13C51F00BCD29A /* XCRemoteSwiftPackageReference "swift-algorithms" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/apple/swift-algorithms.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 1.2.1;
-			};
-		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -401,11 +381,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 3E3C982D2F13611D00508596 /* XCRemoteSwiftPackageReference "solana-swift" */;
 			productName = SolanaSwift;
-		};
-		5A02A6532F13C51F00BCD29A /* Algorithms */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 5A02A6522F13C51F00BCD29A /* XCRemoteSwiftPackageReference "swift-algorithms" */;
-			productName = Algorithms;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
