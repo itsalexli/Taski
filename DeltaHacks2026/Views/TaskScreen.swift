@@ -76,7 +76,7 @@ struct TaskScreen: View {
                 ScrollView {
                     VStack(spacing: 20) {
                         ForEach(tasks) { task in
-                            TaskRow(task: task, currentTime: timeNow)
+                            TaskRow(task: task)
                                 .onTapGesture { openBidPopup(for: task) }
                         }
                         // Spacer for Floating Button
@@ -382,118 +382,6 @@ struct TaskScreen: View {
     }
     
     // Removed loadUserBalance as we use solanaService.balance now
-}
-
-// MARK: - New Better Task Row
-struct TaskRow: View {
-    let task: TaskItem
-    var currentTime: Date = Date()
-    
-    var body: some View {
-        VStack(spacing: 0) {
-            // Top Section: Title & Price
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(task.title)
-                        .font(.system(size: 18, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
-                        .lineLimit(2)
-                    
-                    HStack(spacing: 6) {
-                        if currentTime > task.dueDate {
-                            Text(task.isUserLastBidder ? "Won" : "Closed")
-                                .font(.system(size: 12, weight: .medium, design: .rounded))
-                                .foregroundColor(task.isUserLastBidder ? .green.opacity(0.8) : .gray)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 4)
-                                .background(task.isUserLastBidder ? Color.green.opacity(0.15) : Color.gray.opacity(0.2))
-                                .cornerRadius(6)
-                        } else {
-                            Text("Bid Open")
-                                .font(.system(size: 12, weight: .medium, design: .rounded))
-                                .foregroundColor(.green.opacity(0.8))
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 4)
-                                .background(Color.green.opacity(0.15))
-                                .cornerRadius(6)
-                        }
-                        
-                        if task.isUserLastBidder {
-                            Text("Highest Bidder")
-                                .font(.system(size: 10, weight: .bold, design: .rounded))
-                                .foregroundColor(.yellow)
-                                .padding(.horizontal, 6)
-                                .padding(.vertical, 4)
-                                .background(Color.yellow.opacity(0.2))
-                                .cornerRadius(6)
-                                .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.yellow.opacity(0.5), lineWidth: 1))
-                        }
-                    }
-                }
-                
-                Spacer()
-                
-                // Price Badge
-                HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text(task.price.usdAmount, format: .currency(code: "USD"))
-                        .font(.system(size: 16, weight: .heavy, design: .rounded))
-                        .foregroundColor(.black)
-                    Text("(\(task.price.solAmount, format: .number.precision(.fractionLength(task.price.solFractionDigits))) SOL)")
-                        .font(.system(size: 11, weight: .regular, design: .rounded))
-                        .foregroundColor(.black.opacity(0.6))
-                }
-                .padding(.vertical, 8)
-                .padding(.horizontal, 12)
-                .background(Color.green)
-                .cornerRadius(12)
-                .shadow(color: .green.opacity(0.5), radius: 5, x: 0, y: 2)
-            }
-            .padding(15)
-            
-            Divider().background(Color.white.opacity(0.1))
-            
-            // Bottom Section: Countdown
-            HStack {
-                Label {
-                    Text(getCountdownString(to: task.dueDate))
-                        .font(.system(size: 14, weight: .medium, design: .monospaced))
-                        .foregroundColor(.white.opacity(0.9))
-                } icon: {
-                    Image(systemName: "timer")
-                        .foregroundColor(.orange)
-                }
-                
-                Spacer()
-                
-                Text("Ends " + task.dueDate.formatted(.dateTime.day().month()))
-                    .font(.caption)
-                    .foregroundColor(.white.opacity(0.5))
-            }
-            .padding(15)
-            .background(Color.black.opacity(0.2))
-        }
-        .background(.ultraThinMaterial)
-        .clipShape(RoundedRectangle(cornerRadius: 24))
-        .overlay(
-            RoundedRectangle(cornerRadius: 24)
-                .stroke(
-                    LinearGradient(
-                        colors: [.white.opacity(0.3), .white.opacity(0.05)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 1
-                )
-        )
-        .shadow(color: .black.opacity(0.2), radius: 10, x: 0, y: 5)
-    }
-    
-    func getCountdownString(to endDate: Date) -> String {
-        let calendar = Calendar.current
-        if currentTime >= endDate { return "00d : 00h : 00m : 00s" }
-        let c = calendar.dateComponents([.day, .hour, .minute, .second], from: currentTime, to: endDate)
-        return String(format: "%02dd : %02dh : %02dm : %02ds", c.day ?? 0, c.hour ?? 0, c.minute ?? 0, c.second ?? 0)
-    }
 }
 
 // MARK: - Add Task View

@@ -28,7 +28,7 @@ struct ContentView: View {
     private var selectedScreen: some View {
         switch selectedTab {
         case .home: HomeView(wallet: wallet)
-        case .myTasks: MyTasksView(solanaService: wallet)
+        case .myTasks: MyTasksView(wallet: wallet)
         case .marketplace: TaskScreen(solanaService: wallet)
         case .data: DataScreen()
         }
