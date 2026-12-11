@@ -29,7 +29,7 @@ struct ContentView: View {
         switch selectedTab {
         case .home: HomeView(wallet: wallet)
         case .myTasks: MyTasksView(wallet: wallet)
-        case .marketplace: TaskScreen(solanaService: wallet)
+        case .marketplace: MarketplaceView(wallet: wallet)
         case .data: DataScreen()
         }
     }
