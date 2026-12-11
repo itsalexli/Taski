@@ -91,7 +91,7 @@ private struct PartyMemberCard: View {
                         Text(member.tasksCompleted, format: .number)
                     }
                     memberStat(label: "Earned", icon: "dollarsign.circle.fill", valueColor: .green) {
-                        Text(member.moneyEarned, format: .currency(code: "USD"))
+                        Text(member.moneyEarned.formatted(.usd))
                     }
                 }
             }

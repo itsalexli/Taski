@@ -5,7 +5,7 @@ struct SolBalanceText: View {
     let sol: Decimal
 
     var body: some View {
-        Text("\(Money.usd(sol: sol), format: .currency(code: "USD")) (\(sol, format: .number.precision(.fractionLength(2))) SOL)")
+        Text("\(Money.usd(sol: sol).formatted(.usd)) (\(sol.formatted(.sol(fractionDigits: 2))) SOL)")
             .monospacedDigit()
     }
 }

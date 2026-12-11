@@ -101,7 +101,7 @@ struct TaskPriceBadge: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 3) {
-            Text(price.usdAmount, format: .currency(code: "USD"))
+            Text(price.usdAmount.formatted(.usd))
                 .font(.system(size: 16, weight: .heavy, design: .rounded))
                 .foregroundStyle(.black)
             TaskPriceSOLText(price: price)
@@ -120,6 +120,6 @@ struct TaskPriceSOLText: View {
     let price: TaskPrice
 
     var body: some View {
-        Text("(\(price.solAmount, format: .number.precision(.fractionLength(price.solFractionDigits))) SOL)")
+        Text("(\(price.solAmount.formatted(.sol(fractionDigits: price.solFractionDigits))) SOL)")
     }
 }

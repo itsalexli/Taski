@@ -142,7 +142,7 @@ private struct BidPopup: View {
                     Text("Current Price")
                         .font(.caption).foregroundStyle(.gray)
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text(task.price.usdAmount, format: .currency(code: "USD"))
+                        Text(task.price.usdAmount.formatted(.usd))
                             .font(.title3).bold().foregroundStyle(.green)
                         TaskPriceSOLText(price: task.price)
                             .font(.caption).foregroundStyle(.gray)
@@ -152,7 +152,7 @@ private struct BidPopup: View {
                 VStack(alignment: .trailing) {
                     Text("Your Balance")
                         .font(.caption).foregroundStyle(.gray)
-                    Text(balanceUSD, format: .currency(code: "USD"))
+                    Text(balanceUSD.formatted(.usd))
                         .font(.title3).bold().foregroundStyle(.white)
                         .monospacedDigit()
                 }
@@ -163,7 +163,7 @@ private struct BidPopup: View {
                 .background(.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 15))
 
             if let bidUSD {
-                Text("≈ \(Money.sol(usd: bidUSD), format: .number.precision(.fractionLength(4))) SOL")
+                Text("≈ \(Money.sol(usd: bidUSD).formatted(.sol(fractionDigits: 4))) SOL")
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.5))
             }

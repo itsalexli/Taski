@@ -47,3 +47,19 @@ enum Money {
 
     private static let maxFractionDigits = 2
 }
+
+// SwiftUI's Text(_:format:) swaps in the environment locale, so views format these to a
+// String first. That keeps "$1,234.56" and "0.05" in every region, as the app always did.
+
+extension FormatStyle where Self == Decimal.FormatStyle.Currency {
+    static var usd: Decimal.FormatStyle.Currency {
+        .currency(code: "USD").locale(Locale(identifier: "en_US"))
+    }
+}
+
+extension FormatStyle where Self == Decimal.FormatStyle {
+    /// SOL amounts with a fixed digit count and a "." decimal separator.
+    static func sol(fractionDigits: Int) -> Decimal.FormatStyle {
+        .number.precision(.fractionLength(fractionDigits)).locale(Locale(identifier: "en_US"))
+    }
+}

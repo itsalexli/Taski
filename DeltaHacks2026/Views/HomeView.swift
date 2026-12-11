@@ -42,7 +42,7 @@ struct HomeView: View {
         VStack(spacing: 16) {
             VStack(spacing: 5) {
                 amountField
-                Text("≈ \(viewModel.depositSOL, format: .number.precision(.fractionLength(4))) SOL")
+                Text("≈ \(viewModel.depositSOL.formatted(.sol(fractionDigits: 4))) SOL")
                     .font(.system(size: 12, weight: .medium, design: .rounded))
                     .foregroundStyle(.green.opacity(0.8))
                     .opacity(viewModel.depositUSD > 0 ? 1 : 0)

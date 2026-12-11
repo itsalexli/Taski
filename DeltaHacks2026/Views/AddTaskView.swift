@@ -73,7 +73,7 @@ struct AddTaskView: View {
                     .font(.caption)
                     .foregroundStyle(.red)
             } else if let priceUSD {
-                Text("≈ \(Money.sol(usd: priceUSD), format: .number.precision(.fractionLength(4))) SOL")
+                Text("≈ \(Money.sol(usd: priceUSD).formatted(.sol(fractionDigits: 4))) SOL")
                     .font(.caption)
                     .foregroundStyle(.gray)
             }

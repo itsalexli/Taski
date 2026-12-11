@@ -16,16 +16,19 @@ struct TaskMarquee: View {
     }
 
     var body: some View {
-        HStack(spacing: spacing) {
-            ForEach(0..<copies, id: \.self) { _ in
-                ForEach(tasks) { task in
-                    TaskPreviewCard(task: task)
-                        .frame(width: cardWidth)
+        // The strip is thousands of points wide. GeometryReader takes only the space it is
+        // offered, so the strip cannot widen the screen around it.
+        GeometryReader { _ in
+            HStack(spacing: spacing) {
+                ForEach(0..<copies, id: \.self) { _ in
+                    ForEach(tasks) { task in
+                        TaskPreviewCard(task: task)
+                            .frame(width: cardWidth)
+                    }
                 }
             }
+            .offset(x: offset)
         }
-        .offset(x: offset)
-        .frame(maxWidth: .infinity, alignment: .leading)
         .onAppear {
             withAnimation(.linear(duration: Double(tasks.count) * secondsPerCard).repeatForever(autoreverses: false)) {
                 offset = -singleSetWidth
