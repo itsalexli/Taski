@@ -104,59 +104,15 @@ private struct TaskActionPopup: View {
 
     var body: some View {
         VStack(spacing: 20) {
-            HStack {
-                Text(task.title)
-                    .font(.title2)
-                    .bold()
-                    .foregroundStyle(.white)
-                Spacer()
-                Button(action: onClose) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.7))
-                        .padding(8)
-                        .background(.white.opacity(0.1), in: Circle())
-                }
-            }
-
+            header
             Divider().background(.white.opacity(0.5))
-
             HStack {
                 Text("Task Value: \(task.price.storedText)")
                     .foregroundStyle(.green)
                     .bold()
                 Spacer()
             }
-
-            HStack(spacing: 15) {
-                Button(action: onDiscard) {
-                    Text("Discard")
-                        .font(.headline)
-                        .foregroundStyle(.red)
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .overlay(RoundedRectangle(cornerRadius: 15).stroke(.red, lineWidth: 2))
-                }
-
-                Button(action: onVerify) {
-                    HStack {
-                        if isVerifying {
-                            ProgressView().tint(.black)
-                        } else {
-                            Image(systemName: "camera.fill")
-                            Text("Verify & Complete")
-                        }
-                    }
-                    .font(.headline)
-                    .bold()
-                    .foregroundStyle(.black)
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(LinearGradient(colors: [.green, .mint], startPoint: .leading, endPoint: .trailing),
-                                in: RoundedRectangle(cornerRadius: 15))
-                    .shadow(color: .green.opacity(0.4), radius: 10, x: 0, y: 5)
-                }
-            }
+            buttons
         }
         .disabled(isVerifying)
         .padding(25)
@@ -165,20 +121,72 @@ private struct TaskActionPopup: View {
         .shadow(color: .black.opacity(0.5), radius: 20, x: 0, y: 10)
         .padding(.horizontal, 30)
         .overlay {
-            if isVerifying {
-                VStack(spacing: 10) {
-                    Text("Analyzing with Gemini...")
-                        .font(.headline)
-                        .foregroundStyle(.white)
-                    Text("Please wait")
-                        .font(.caption)
-                        .foregroundStyle(.white.opacity(0.7))
-                }
-                .padding(20)
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 15))
-                .offset(y: -150)
+            if isVerifying { analyzingBanner }
+        }
+    }
+
+    private var header: some View {
+        HStack {
+            Text(task.title)
+                .font(.title2)
+                .bold()
+                .foregroundStyle(.white)
+            Spacer()
+            Button(action: onClose) {
+                Image(systemName: "xmark")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.7))
+                    .padding(8)
+                    .background(.white.opacity(0.1), in: Circle())
             }
         }
+    }
+
+    private var buttons: some View {
+        HStack(spacing: 15) {
+            Button(action: onDiscard) {
+                Text("Discard")
+                    .font(.headline)
+                    .foregroundStyle(.red)
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .overlay(RoundedRectangle(cornerRadius: 15).stroke(.red, lineWidth: 2))
+            }
+
+            Button(action: onVerify) {
+                HStack {
+                    if isVerifying {
+                        ProgressView().tint(.black)
+                    } else {
+                        Image(systemName: "camera.fill")
+                        Text("Verify & Complete")
+                    }
+                }
+                .font(.headline)
+                .bold()
+                .foregroundStyle(.black)
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(LinearGradient(colors: [.green, .mint], startPoint: .leading, endPoint: .trailing),
+                            in: RoundedRectangle(cornerRadius: 15))
+                .shadow(color: .green.opacity(0.4), radius: 10, x: 0, y: 5)
+            }
+        }
+    }
+
+    /// Floats above the popup so it stays visible while the photo is analysed.
+    private var analyzingBanner: some View {
+        VStack(spacing: 10) {
+            Text("Analyzing with Gemini...")
+                .font(.headline)
+                .foregroundStyle(.white)
+            Text("Please wait")
+                .font(.caption)
+                .foregroundStyle(.white.opacity(0.7))
+        }
+        .padding(20)
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 15))
+        .offset(y: -150)
     }
 }
 

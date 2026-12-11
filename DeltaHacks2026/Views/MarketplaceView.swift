@@ -22,25 +22,11 @@ struct MarketplaceView: View {
                 ProcessingOverlay(message: viewModel.statusMessage)
             }
 
-            if viewModel.selectedTask == nil {
-                addButton
-            }
-
             if let task = viewModel.selectedTask {
-                Color.black.opacity(0.6)
-                    .ignoresSafeArea()
-                    .onTapGesture { closePopup() }
-
-                BidPopup(
-                    task: task,
-                    balanceUSD: Money.usd(sol: viewModel.walletBalanceSOL),
-                    bidText: $viewModel.bidText,
-                    bidUSD: viewModel.bidUSD,
-                    showsBidError: viewModel.showsBidError,
-                    onCancel: closePopup,
-                    onConfirm: { withAnimation(.spring()) { viewModel.placeBid() } }
-                )
-                .transition(.scale.combined(with: .opacity))
+                bidLayer(task: task)
+            } else {
+                addButton
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
             }
         }
         .animation(.default, value: viewModel.showsBidError)
@@ -85,27 +71,39 @@ struct MarketplaceView: View {
     }
 
     private var addButton: some View {
-        VStack {
-            Spacer()
-            HStack {
-                Spacer()
-                Button {
-                    isShowingAddTask = true
-                } label: {
-                    Image(systemName: "plus")
-                        .font(.title2)
-                        .bold()
-                        .foregroundStyle(.white)
-                        .frame(width: 60, height: 60)
-                        .background(
-                            LinearGradient(colors: [.green, .mint], startPoint: .topLeading, endPoint: .bottomTrailing),
-                            in: Circle()
-                        )
-                }
-                .padding(.trailing, 30)
-                .padding(.bottom, 25)
-            }
+        Button {
+            isShowingAddTask = true
+        } label: {
+            Image(systemName: "plus")
+                .font(.title2)
+                .bold()
+                .foregroundStyle(.white)
+                .frame(width: 60, height: 60)
+                .background(
+                    LinearGradient(colors: [.green, .mint], startPoint: .topLeading, endPoint: .bottomTrailing),
+                    in: Circle()
+                )
         }
+        .padding(.trailing, 30)
+        .padding(.bottom, 25)
+    }
+
+    @ViewBuilder
+    private func bidLayer(task: TaskItem) -> some View {
+        Color.black.opacity(0.6)
+            .ignoresSafeArea()
+            .onTapGesture { closePopup() }
+
+        BidPopup(
+            task: task,
+            balanceUSD: Money.usd(sol: viewModel.walletBalanceSOL),
+            bidText: $viewModel.bidText,
+            bidUSD: viewModel.bidUSD,
+            showsBidError: viewModel.showsBidError,
+            onCancel: closePopup,
+            onConfirm: { withAnimation(.spring()) { viewModel.placeBid() } }
+        )
+        .transition(.scale.combined(with: .opacity))
     }
 
     private func closePopup() {
@@ -124,39 +122,9 @@ private struct BidPopup: View {
 
     var body: some View {
         VStack(spacing: 25) {
-            VStack(spacing: 5) {
-                Text("Place Your Bid")
-                    .font(.headline)
-                    .foregroundStyle(.gray)
-                Text(task.title)
-                    .font(.title2)
-                    .bold()
-                    .foregroundStyle(.white)
-                    .multilineTextAlignment(.center)
-            }
-
+            header
             Divider().background(.white.opacity(0.2))
-
-            HStack {
-                VStack(alignment: .leading) {
-                    Text("Current Price")
-                        .font(.caption).foregroundStyle(.gray)
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text(task.price.usdAmount.formatted(.usd))
-                            .font(.title3).bold().foregroundStyle(.green)
-                        TaskPriceSOLText(price: task.price)
-                            .font(.caption).foregroundStyle(.gray)
-                    }
-                }
-                Spacer()
-                VStack(alignment: .trailing) {
-                    Text("Your Balance")
-                        .font(.caption).foregroundStyle(.gray)
-                    Text(balanceUSD.formatted(.usd))
-                        .font(.title3).bold().foregroundStyle(.white)
-                        .monospacedDigit()
-                }
-            }
+            priceAndBalance
 
             AmountField(text: $bidText, fontSize: 30)
                 .padding()
@@ -175,27 +143,7 @@ private struct BidPopup: View {
                     .transition(.opacity)
             }
 
-            HStack(spacing: 15) {
-                Button(action: onCancel) {
-                    Text("Cancel")
-                        .bold()
-                        .foregroundStyle(.white)
-                        .padding()
-                        .frame(maxWidth: .infinity)
-                        .background(.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 15))
-                }
-
-                Button(action: onConfirm) {
-                    Text("Confirm Bid")
-                        .bold()
-                        .foregroundStyle(.white)
-                        .padding()
-                        .frame(maxWidth: .infinity)
-                        .background(LinearGradient(colors: [.green, .mint], startPoint: .leading, endPoint: .trailing),
-                                    in: RoundedRectangle(cornerRadius: 15))
-                        .shadow(color: .green.opacity(0.4), radius: 10, x: 0, y: 5)
-                }
-            }
+            buttons
         }
         .padding(30)
         .background(
@@ -205,6 +153,66 @@ private struct BidPopup: View {
                 .shadow(color: .black.opacity(0.5), radius: 20, x: 0, y: 10)
         )
         .padding(.horizontal, 25)
+    }
+
+    private var header: some View {
+        VStack(spacing: 5) {
+            Text("Place Your Bid")
+                .font(.headline)
+                .foregroundStyle(.gray)
+            Text(task.title)
+                .font(.title2)
+                .bold()
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+        }
+    }
+
+    private var priceAndBalance: some View {
+        HStack {
+            VStack(alignment: .leading) {
+                Text("Current Price")
+                    .font(.caption).foregroundStyle(.gray)
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(task.price.usdAmount.formatted(.usd))
+                        .font(.title3).bold().foregroundStyle(.green)
+                    TaskPriceSOLText(price: task.price)
+                        .font(.caption).foregroundStyle(.gray)
+                }
+            }
+            Spacer()
+            VStack(alignment: .trailing) {
+                Text("Your Balance")
+                    .font(.caption).foregroundStyle(.gray)
+                Text(balanceUSD.formatted(.usd))
+                    .font(.title3).bold().foregroundStyle(.white)
+                    .monospacedDigit()
+            }
+        }
+    }
+
+    private var buttons: some View {
+        HStack(spacing: 15) {
+            Button(action: onCancel) {
+                Text("Cancel")
+                    .bold()
+                    .foregroundStyle(.white)
+                    .padding()
+                    .frame(maxWidth: .infinity)
+                    .background(.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 15))
+            }
+
+            Button(action: onConfirm) {
+                Text("Confirm Bid")
+                    .bold()
+                    .foregroundStyle(.white)
+                    .padding()
+                    .frame(maxWidth: .infinity)
+                    .background(LinearGradient(colors: [.green, .mint], startPoint: .leading, endPoint: .trailing),
+                                in: RoundedRectangle(cornerRadius: 15))
+                    .shadow(color: .green.opacity(0.4), radius: 10, x: 0, y: 5)
+            }
+        }
     }
 }
 

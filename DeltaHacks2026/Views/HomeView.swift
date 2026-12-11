@@ -49,33 +49,37 @@ struct HomeView: View {
                     .padding(.top, 5)
             }
 
-            Button {
-                if viewModel.deposit() { isAmountFocused = false }
-            } label: {
-                HStack(spacing: 12) {
-                    Image(systemName: "arrow.up.circle.fill")
-                        .font(.title3)
-                    Text(viewModel.isProcessing ? "Processing..." : "Deposit to Vault")
-                        .font(.system(.headline, design: .rounded))
-                        .bold()
-                }
-                .padding(.vertical, 18)
-                .frame(maxWidth: .infinity)
-                .background(
-                    LinearGradient(colors: [.green, Color(red: 0.0, green: 0.8, blue: 0.4)], startPoint: .leading, endPoint: .trailing)
-                )
-                .foregroundStyle(.black)
-                .clipShape(RoundedRectangle(cornerRadius: 20))
-                .shadow(color: .green.opacity(0.4), radius: 10, x: 0, y: 5)
-            }
-            .disabled(viewModel.isProcessing)
-            .padding(.horizontal, 35)
+            depositButton
 
             Text(viewModel.statusMessage)
                 .font(.system(size: 11, weight: .medium, design: .rounded))
                 .foregroundStyle(.white.opacity(0.5))
         }
         .padding(.horizontal, 4)
+    }
+
+    private var depositButton: some View {
+        Button {
+            if viewModel.deposit() { isAmountFocused = false }
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "arrow.up.circle.fill")
+                    .font(.title3)
+                Text(viewModel.isProcessing ? "Processing..." : "Deposit to Vault")
+                    .font(.system(.headline, design: .rounded))
+                    .bold()
+            }
+            .padding(.vertical, 18)
+            .frame(maxWidth: .infinity)
+            .background(
+                LinearGradient(colors: [.green, Color(red: 0.0, green: 0.8, blue: 0.4)], startPoint: .leading, endPoint: .trailing)
+            )
+            .foregroundStyle(.black)
+            .clipShape(RoundedRectangle(cornerRadius: 20))
+            .shadow(color: .green.opacity(0.4), radius: 10, x: 0, y: 5)
+        }
+        .disabled(viewModel.isProcessing)
+        .padding(.horizontal, 35)
     }
 
     private var amountField: some View {

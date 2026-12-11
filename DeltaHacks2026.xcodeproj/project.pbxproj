@@ -14,22 +14,9 @@
 		5A373BAE2F12EBD800FFBF2F /* DeltaHacks2026.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DeltaHacks2026.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
-/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		3E3C981F2F13553E00508596 /* Exceptions for "DeltaHacks2026" folder in "DeltaHacks2026" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Info.plist,
-			);
-			target = 5A373BAD2F12EBD800FFBF2F /* DeltaHacks2026 */;
-		};
-/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
-
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		5A373BB02F12EBD800FFBF2F /* DeltaHacks2026 */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				3E3C981F2F13553E00508596 /* Exceptions for "DeltaHacks2026" folder in "DeltaHacks2026" target */,
-			);
 			path = DeltaHacks2026;
 			sourceTree = "<group>";
 		};
@@ -288,7 +275,6 @@
 				DEVELOPMENT_TEAM = RB9N5Q776F;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = DeltaHacks2026/Info.plist;
 				INFOPLIST_KEY_NSCameraUsageDescription = "We need camera access to verify your completed tasks.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -321,7 +307,6 @@
 				DEVELOPMENT_TEAM = RB9N5Q776F;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = DeltaHacks2026/Info.plist;
 				INFOPLIST_KEY_NSCameraUsageDescription = "We need camera access to verify your completed tasks.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;

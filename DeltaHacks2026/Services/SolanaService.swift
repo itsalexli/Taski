@@ -38,8 +38,6 @@ final class SolanaService: WalletServicing {
     private let programID = "TrSvGRr4F3aVXvyGMKQWaWYwFHawWcDaiL5WqUL6DVU"
     /// Vault PDA of team 1, read for the vault balance display.
     private let teamVaultAddress = "5vBDkRZUZoGDTMNgzZMdHjtNSqFjox89zJLoeCxrF2Kh"
-    private let depositDiscriminator: [UInt8] = [242, 35, 198, 137, 82, 225, 242, 182]
-    private let payoutDiscriminator: [UInt8] = [149, 140, 194, 236, 174, 189, 6, 239]
     private let maxBalancePolls = 10
     private let balancePollInterval: Duration = .milliseconds(1500)
     private let bidStubDelay: Duration = .milliseconds(500)
@@ -83,19 +81,11 @@ final class SolanaService: WalletServicing {
     }
 
     func deposit(lamports: UInt64, teamID: UInt64) async {
-        await runVaultTransfer(
-            lamports: lamports, teamID: teamID, discriminator: depositDiscriminator,
-            selfSignsAsFundingAccount: true,
-            progress: "Depositing...", success: "Deposit Complete!", failure: "Deposit Failed"
-        )
+        await runVaultTransfer(kind: .deposit, lamports: lamports, teamID: teamID)
     }
 
     func payout(lamports: UInt64, teamID: UInt64) async {
-        await runVaultTransfer(
-            lamports: lamports, teamID: teamID, discriminator: payoutDiscriminator,
-            selfSignsAsFundingAccount: false,
-            progress: "Processing Payout...", success: "Payout Complete!", failure: "Payout Failed"
-        )
+        await runVaultTransfer(kind: .payout, lamports: lamports, teamID: teamID)
     }
 
     /// Local stub: the on-chain bid instruction is not wired up yet.
@@ -146,38 +136,30 @@ final class SolanaService: WalletServicing {
         }
     }
 
-    private func runVaultTransfer(
-        lamports: UInt64, teamID: UInt64, discriminator: [UInt8], selfSignsAsFundingAccount: Bool,
-        progress: String, success: String, failure: String
-    ) async {
+    private func runVaultTransfer(kind: VaultTransfer, lamports: UInt64, teamID: UInt64) async {
         guard let keyPair, !isProcessing else { return }
         let startingBalance = balanceLamports
         let startingVaultBalance = vaultBalanceLamports
         isProcessing = true
-        statusMessage = progress
+        statusMessage = kind.progressMessage
         do {
-            let instruction = try vaultInstruction(
-                keyPair: keyPair, lamports: lamports, teamID: teamID,
-                discriminator: discriminator, selfSignsAsFundingAccount: selfSignsAsFundingAccount
-            )
+            let instruction = try vaultInstruction(kind: kind, keyPair: keyPair, lamports: lamports, teamID: teamID)
             try await signAndSend(instruction: instruction, keyPair: keyPair)
             await pollBalancesUntilChange(
                 oldBalance: startingBalance,
-                oldVaultBalance: selfSignsAsFundingAccount ? startingVaultBalance : nil
+                oldVaultBalance: kind == .deposit ? startingVaultBalance : nil
             )
-            statusMessage = success
+            statusMessage = kind.successMessage
         } catch {
-            statusMessage = "\(failure): \(error.localizedDescription)"
+            statusMessage = "\(kind.failurePrefix): \(error.localizedDescription)"
         }
         isProcessing = false
     }
 
-    /// Builds a deposit or payout instruction for the team vault. Both use the same
-    /// accounts; only the discriminator and whether our wallet signs as the funder differ.
-    private func vaultInstruction(
-        keyPair: KeyPair, lamports: UInt64, teamID: UInt64,
-        discriminator: [UInt8], selfSignsAsFundingAccount: Bool
-    ) throws -> TransactionInstruction {
+    /// Deposit and payout use the same accounts; only the discriminator and whether our
+    /// wallet signs as the funder differ.
+    private func vaultInstruction(kind: VaultTransfer, keyPair: KeyPair, lamports: UInt64,
+                                  teamID: UInt64) throws -> TransactionInstruction {
         let programKey = try PublicKey(string: programID)
         let teamIDBytes = withUnsafeBytes(of: teamID.littleEndian) { Data($0) }
         let (teamPDA, _) = try PublicKey.findProgramAddress(
@@ -189,14 +171,14 @@ final class SolanaService: WalletServicing {
             programId: programKey
         )
 
-        var data = discriminator
+        var data = kind.discriminator
         data.append(contentsOf: withUnsafeBytes(of: lamports.littleEndian) { Array($0) })
 
         return TransactionInstruction(
             keys: [
                 AccountMeta(publicKey: teamPDA, isSigner: false, isWritable: false),
                 AccountMeta(publicKey: vaultPDA, isSigner: false, isWritable: true),
-                AccountMeta(publicKey: keyPair.publicKey, isSigner: selfSignsAsFundingAccount, isWritable: true),
+                AccountMeta(publicKey: keyPair.publicKey, isSigner: kind == .deposit, isWritable: true),
                 AccountMeta(publicKey: keyPair.publicKey, isSigner: true, isWritable: false),
                 AccountMeta(publicKey: SystemProgram.id, isSigner: false, isWritable: false)
             ],
@@ -215,5 +197,38 @@ final class SolanaService: WalletServicing {
         try transaction.sign(signers: [keyPair])
         let serialized = try transaction.serialize()
         _ = try await rpc.sendTransaction(base64Transaction: serialized.base64EncodedString())
+    }
+}
+
+private enum VaultTransfer {
+    case deposit
+    case payout
+
+    var discriminator: [UInt8] {
+        switch self {
+        case .deposit: return [242, 35, 198, 137, 82, 225, 242, 182]
+        case .payout: return [149, 140, 194, 236, 174, 189, 6, 239]
+        }
+    }
+
+    var progressMessage: String {
+        switch self {
+        case .deposit: return "Depositing..."
+        case .payout: return "Processing Payout..."
+        }
+    }
+
+    var successMessage: String {
+        switch self {
+        case .deposit: return "Deposit Complete!"
+        case .payout: return "Payout Complete!"
+        }
+    }
+
+    var failurePrefix: String {
+        switch self {
+        case .deposit: return "Deposit Failed"
+        case .payout: return "Payout Failed"
+        }
     }
 }

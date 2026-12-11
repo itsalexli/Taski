@@ -47,11 +47,11 @@ final class MarketplaceViewModel {
         }
         let now = clock()
         tasks = [
-            TaskItem(title: "Fix broken window", price: .sol(0.05), biddingDate: now,
+            TaskItem(title: "Fix broken window", price: .sol(0.05),
                      dueDate: now.addingTimeInterval(secondsPerDay * 2 + 3600)),
-            TaskItem(title: "Mow the lawn", price: .sol(0.02), biddingDate: now,
+            TaskItem(title: "Mow the lawn", price: .sol(0.02),
                      dueDate: now.addingTimeInterval(secondsPerDay + 1800)),
-            TaskItem(title: "Assemble IKEA Desk", price: .sol(0.03), biddingDate: now,
+            TaskItem(title: "Assemble IKEA Desk", price: .sol(0.03),
                      dueDate: now.addingTimeInterval(secondsPerDay * 5 + 7200))
         ]
         store.saveMarketplaceTasks(tasks: tasks)
@@ -128,7 +128,7 @@ final class MarketplaceViewModel {
         // listed, or the funded on-chain task would be orphaned.
         guard created else { return .failed }
 
-        tasks.append(TaskItem(title: title, price: .usd(priceUSD), biddingDate: now, dueDate: dueDate,
+        tasks.append(TaskItem(title: title, price: .usd(priceUSD), dueDate: dueDate,
                               onChainTaskID: onChainTaskID))
         store.saveMarketplaceTasks(tasks: tasks)
         return .published

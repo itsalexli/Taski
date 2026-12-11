@@ -73,36 +73,34 @@ struct TaskItem: Identifiable, Codable, Equatable {
     let id: UUID
     let title: String
     var price: TaskPrice
-    let biddingDate: Date
     let dueDate: Date
     var isUserLastBidder: Bool
     let onChainTaskID: UInt64?
 
-    init(id: UUID = UUID(), title: String, price: TaskPrice, biddingDate: Date = Date(), dueDate: Date,
+    init(id: UUID = UUID(), title: String, price: TaskPrice, dueDate: Date,
          isUserLastBidder: Bool = false, onChainTaskID: UInt64? = nil) {
         self.id = id
         self.title = title
         self.price = price
-        self.biddingDate = biddingDate
         self.dueDate = dueDate
         self.isUserLastBidder = isUserLastBidder
         self.onChainTaskID = onChainTaskID
     }
 
-    /// Older saves have no `isUserLastBidder`, so it defaults to false.
+    /// Older saves have no `isUserLastBidder`, so it defaults to false. Their unused
+    /// `biddingDate` key is ignored.
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decode(UUID.self, forKey: .id)
         title = try container.decode(String.self, forKey: .title)
         price = try container.decode(TaskPrice.self, forKey: .price)
-        biddingDate = try container.decode(Date.self, forKey: .biddingDate)
         dueDate = try container.decode(Date.self, forKey: .dueDate)
         isUserLastBidder = try container.decodeIfPresent(Bool.self, forKey: .isUserLastBidder) ?? false
         onChainTaskID = try container.decodeIfPresent(UInt64.self, forKey: .onChainTaskID)
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, title, price, biddingDate, dueDate, isUserLastBidder
+        case id, title, price, dueDate, isUserLastBidder
         case onChainTaskID = "onChainTaskId"
     }
 
