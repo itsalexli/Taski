@@ -10,14 +10,30 @@
 		3E3C982F2F13611D00508596 /* SolanaSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 3E3C982E2F13611D00508596 /* SolanaSwift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		7E5700082F20000000A1B001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5A373BA62F12EBD800FFBF2F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5A373BAD2F12EBD800FFBF2F;
+			remoteInfo = DeltaHacks2026;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		5A373BAE2F12EBD800FFBF2F /* DeltaHacks2026.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DeltaHacks2026.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7E5700012F20000000A1B001 /* DeltaHacks2026Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DeltaHacks2026Tests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		5A373BB02F12EBD800FFBF2F /* DeltaHacks2026 */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = DeltaHacks2026;
+			sourceTree = "<group>";
+		};
+		7E5700022F20000000A1B001 /* DeltaHacks2026Tests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = DeltaHacks2026Tests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -28,6 +44,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				3E3C982F2F13611D00508596 /* SolanaSwift in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E5700052F20000000A1B001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -45,6 +68,7 @@
 			isa = PBXGroup;
 			children = (
 				5A373BB02F12EBD800FFBF2F /* DeltaHacks2026 */,
+				7E5700022F20000000A1B001 /* DeltaHacks2026Tests */,
 				3E3C98412F136F1300508596 /* Frameworks */,
 				5A373BAF2F12EBD800FFBF2F /* Products */,
 			);
@@ -54,6 +78,7 @@
 			isa = PBXGroup;
 			children = (
 				5A373BAE2F12EBD800FFBF2F /* DeltaHacks2026.app */,
+				7E5700012F20000000A1B001 /* DeltaHacks2026Tests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -84,6 +109,27 @@
 			productReference = 5A373BAE2F12EBD800FFBF2F /* DeltaHacks2026.app */;
 			productType = "com.apple.product-type.application";
 		};
+		7E5700032F20000000A1B001 /* DeltaHacks2026Tests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7E57000B2F20000000A1B001 /* Build configuration list for PBXNativeTarget "DeltaHacks2026Tests" */;
+			buildPhases = (
+				7E5700042F20000000A1B001 /* Sources */,
+				7E5700052F20000000A1B001 /* Frameworks */,
+				7E5700062F20000000A1B001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7E5700072F20000000A1B001 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				7E5700022F20000000A1B001 /* DeltaHacks2026Tests */,
+			);
+			name = DeltaHacks2026Tests;
+			productName = DeltaHacks2026Tests;
+			productReference = 7E5700012F20000000A1B001 /* DeltaHacks2026Tests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -96,6 +142,10 @@
 				TargetAttributes = {
 					5A373BAD2F12EBD800FFBF2F = {
 						CreatedOnToolsVersion = 16.2;
+					};
+					7E5700032F20000000A1B001 = {
+						CreatedOnToolsVersion = 27.2;
+						TestTargetID = 5A373BAD2F12EBD800FFBF2F;
 					};
 				};
 			};
@@ -117,12 +167,20 @@
 			projectRoot = "";
 			targets = (
 				5A373BAD2F12EBD800FFBF2F /* DeltaHacks2026 */,
+				7E5700032F20000000A1B001 /* DeltaHacks2026Tests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		5A373BAC2F12EBD800FFBF2F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7E5700062F20000000A1B001 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -139,7 +197,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7E5700042F20000000A1B001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		7E5700072F20000000A1B001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5A373BAD2F12EBD800FFBF2F /* DeltaHacks2026 */;
+			targetProxy = 7E5700082F20000000A1B001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		5A373BBA2F12EBDB00FFBF2F /* Debug */ = {
@@ -327,6 +400,42 @@
 			};
 			name = Release;
 		};
+		7E5700092F20000000A1B001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = DeltaHacks2026Tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DeltaHacks2026.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/DeltaHacks2026";
+			};
+			name = Debug;
+		};
+		7E57000A2F20000000A1B001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = DeltaHacks2026Tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DeltaHacks2026.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/DeltaHacks2026";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -344,6 +453,15 @@
 			buildConfigurations = (
 				5A373BBD2F12EBDB00FFBF2F /* Debug */,
 				5A373BBE2F12EBDB00FFBF2F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7E57000B2F20000000A1B001 /* Build configuration list for PBXNativeTarget "DeltaHacks2026Tests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E5700092F20000000A1B001 /* Debug */,
+				7E57000A2F20000000A1B001 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -47,11 +47,11 @@ final class MarketplaceViewModel {
         }
         let now = clock()
         tasks = [
-            TaskItem(title: "Fix broken window", price: .sol(0.05),
+            TaskItem(title: "Fix broken window", price: .sol(Decimal(units: 5, scale: 2)),
                      dueDate: now.addingTimeInterval(secondsPerDay * 2 + 3600)),
-            TaskItem(title: "Mow the lawn", price: .sol(0.02),
+            TaskItem(title: "Mow the lawn", price: .sol(Decimal(units: 2, scale: 2)),
                      dueDate: now.addingTimeInterval(secondsPerDay + 1800)),
-            TaskItem(title: "Assemble IKEA Desk", price: .sol(0.03),
+            TaskItem(title: "Assemble IKEA Desk", price: .sol(Decimal(units: 3, scale: 2)),
                      dueDate: now.addingTimeInterval(secondsPerDay * 5 + 7200))
         ]
         store.saveMarketplaceTasks(tasks: tasks)

@@ -3,9 +3,9 @@ import SwiftUI
 /// Party analytics. All values are demo constants, so there is no ViewModel.
 struct DataScreen: View {
     private let partyMembers = [
-        PartyMember(name: "Jeff", tasksCompleted: 12, moneyEarned: 1450.75),
-        PartyMember(name: "Liyu", tasksCompleted: 8, moneyEarned: 980.50),
-        PartyMember(name: "Timothy", tasksCompleted: 15, moneyEarned: 1890.25)
+        PartyMember(name: "Jeff", tasksCompleted: 12, moneyEarned: Decimal(units: 145_075, scale: 2)),
+        PartyMember(name: "Liyu", tasksCompleted: 8, moneyEarned: Decimal(units: 98_050, scale: 2)),
+        PartyMember(name: "Timothy", tasksCompleted: 15, moneyEarned: Decimal(units: 189_025, scale: 2))
     ]
 
     private let stats = [

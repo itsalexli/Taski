@@ -21,7 +21,7 @@ final class MyTasksViewModel {
 
     /// Payouts above this are treated as a pricing bug and replaced by the fallback.
     private let maxPayoutSOL: Decimal = 5
-    private let fallbackPayoutSOL: Decimal = 0.01
+    private let fallbackPayoutSOL = Decimal(units: 1, scale: 2)
     /// Task #3 exists on-chain with a 0.001 SOL reward, so the demo can pay out for real.
     private let demoOnChainTaskID: UInt64 = 3
     private let demoTaskAge: TimeInterval = 86_400
@@ -48,7 +48,7 @@ final class MyTasksViewModel {
             tasks = saved
             return
         }
-        tasks = [TaskItem(title: "Blockchain Demo Task", price: .sol(0.001),
+        tasks = [TaskItem(title: "Blockchain Demo Task", price: .sol(Decimal(units: 1, scale: 3)),
                           dueDate: Date().addingTimeInterval(-demoTaskAge), onChainTaskID: demoOnChainTaskID)]
         store.saveMyTasks(tasks: tasks)
     }
