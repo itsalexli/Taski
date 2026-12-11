@@ -2,8 +2,6 @@ import SwiftUI
 import Combine
 
 struct TaskScreen: View {
-    @Binding var showTaskScreen: Bool
-    
     // Inject Service
     let solanaService: SolanaService
     
@@ -669,5 +667,5 @@ struct AddTaskView: View {
 }
 
 #Preview {
-    TaskScreen(showTaskScreen: .constant(true), solanaService: SolanaService())
+    TaskScreen(solanaService: SolanaService())
 }
