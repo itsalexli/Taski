@@ -108,7 +108,7 @@ final class HomeViewModelTests: XCTestCase {
         wallet.balanceLamports = 1_500_000_000
         wallet.vaultBalanceLamports = 250_000_000
 
-        XCTAssertEqual(viewModel.walletBalanceSOL, dec("1.5"))
-        XCTAssertEqual(viewModel.vaultBalanceSOL, dec("0.25"))
+        XCTAssertEqual(viewModel.walletBalanceSOL, dec(text: "1.5"))
+        XCTAssertEqual(viewModel.vaultBalanceSOL, dec(text: "0.25"))
     }
 }

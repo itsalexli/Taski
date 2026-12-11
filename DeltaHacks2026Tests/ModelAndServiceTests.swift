@@ -3,7 +3,7 @@ import XCTest
 
 final class MoneyTests: XCTestCase {
     func testLamportsRoundDownToWholeLamport() {
-        XCTAssertEqual(Money.lamports(sol: dec("0.0000000019")), 1)
+        XCTAssertEqual(Money.lamports(sol: dec(text: "0.0000000019")), 1)
         XCTAssertEqual(Money.lamports(sol: Money.sol(usd: 1)), 5_291_005)
     }
 
@@ -15,8 +15,8 @@ final class MoneyTests: XCTestCase {
     func testParseAcceptsPlainDecimals() {
         XCTAssertEqual(Money.parse(text: "12"), 12)
         XCTAssertEqual(Money.parse(text: "12."), 12)
-        XCTAssertEqual(Money.parse(text: ".5"), dec("0.5"))
-        XCTAssertEqual(Money.parse(text: "3.25"), dec("3.25"))
+        XCTAssertEqual(Money.parse(text: ".5"), dec(text: "0.5"))
+        XCTAssertEqual(Money.parse(text: "3.25"), dec(text: "3.25"))
     }
 
     func testParseRejectsAnythingElse() {
@@ -26,26 +26,26 @@ final class MoneyTests: XCTestCase {
     }
 
     func testExactDecimalFromUnits() {
-        XCTAssertEqual(Decimal(units: 5, scale: 2), dec("0.05"))
-        XCTAssertEqual(Decimal(units: -145_075, scale: 2), dec("-1450.75"))
+        XCTAssertEqual(Decimal(units: 5, scale: 2), dec(text: "0.05"))
+        XCTAssertEqual(Decimal(units: -145_075, scale: 2), dec(text: "-1450.75"))
     }
 }
 
 final class TaskPriceTests: XCTestCase {
     func testStoredTextMatchesLegacyFormats() {
         XCTAssertEqual(TaskPrice.usd(3).storedText, "$3.00")
-        XCTAssertEqual(TaskPrice.usd(dec("1234.5")).storedText, "$1234.50")
-        XCTAssertEqual(TaskPrice.sol(dec("0.05")).storedText, "0.05 SOL")
+        XCTAssertEqual(TaskPrice.usd(dec(text: "1234.5")).storedText, "$1234.50")
+        XCTAssertEqual(TaskPrice.sol(dec(text: "0.05")).storedText, "0.05 SOL")
     }
 
     func testParsesLegacyStrings() {
         XCTAssertEqual(TaskPrice(storedText: "$3.00"), .usd(3))
-        XCTAssertEqual(TaskPrice(storedText: "0.05 SOL"), .sol(dec("0.05")))
+        XCTAssertEqual(TaskPrice(storedText: "0.05 SOL"), .sol(dec(text: "0.05")))
         XCTAssertNil(TaskPrice(storedText: "free"))
     }
 
     func testConvertsBetweenCurrencies() {
-        XCTAssertEqual(TaskPrice.sol(dec("0.05")).usdAmount, dec("9.45"))
+        XCTAssertEqual(TaskPrice.sol(dec(text: "0.05")).usdAmount, dec(text: "9.45"))
         XCTAssertEqual(TaskPrice.usd(189).solAmount, 1)
     }
 
@@ -64,13 +64,13 @@ final class TaskItemCodingTests: XCTestCase {
 
         let tasks = try JSONDecoder().decode([TaskItem].self, from: Data(json.utf8))
 
-        XCTAssertEqual(tasks.first?.price, .sol(dec("0.02")))
+        XCTAssertEqual(tasks.first?.price, .sol(dec(text: "0.02")))
         XCTAssertEqual(tasks.first?.isUserLastBidder, false)
         XCTAssertNil(tasks.first?.onChainTaskID)
     }
 
     func testRoundTripKeepsOnChainIDUnderLegacyKey() throws {
-        let task = makeTask(price: .usd(dec("4.50")), isUserLastBidder: true, onChainTaskID: 9)
+        let task = makeTask(price: .usd(dec(text: "4.50")), isUserLastBidder: true, onChainTaskID: 9)
 
         let data = try JSONEncoder().encode(task)
         let decoded = try JSONDecoder().decode(TaskItem.self, from: data)
@@ -152,12 +152,12 @@ final class GeminiVerifierTests: XCTestCase {
         return (GeminiVerifier(client: http, apiKey: "test-key"), http)
     }
 
-    private func answer(_ text: String) -> String {
+    private func answer(text: String) -> String {
         #"{"candidates":[{"content":{"parts":[{"text":"\#(text)"}]}}]}"#
     }
 
     func testYesAnswerVerifies() async throws {
-        let (verifier, http) = makeVerifier(status: 200, body: answer(" yes\\n"))
+        let (verifier, http) = makeVerifier(status: 200, body: answer(text: " yes\\n"))
 
         let verified = try await verifier.verify(taskTitle: "Dishes", photoJPEG: Data([1, 2]))
 
@@ -169,7 +169,7 @@ final class GeminiVerifierTests: XCTestCase {
     }
 
     func testNoAnswerDoesNotVerify() async throws {
-        let (verifier, _) = makeVerifier(status: 200, body: answer("NO"))
+        let (verifier, _) = makeVerifier(status: 200, body: answer(text: "NO"))
 
         let verified = try await verifier.verify(taskTitle: "Dishes", photoJPEG: Data())
 

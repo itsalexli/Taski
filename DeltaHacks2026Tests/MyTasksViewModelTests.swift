@@ -26,7 +26,7 @@ final class MyTasksViewModelTests: XCTestCase {
 
         XCTAssertEqual(viewModel.tasks.count, 1)
         XCTAssertEqual(viewModel.tasks.first?.onChainTaskID, 3)
-        XCTAssertEqual(viewModel.tasks.first?.price, .sol(dec("0.001")))
+        XCTAssertEqual(viewModel.tasks.first?.price, .sol(dec(text: "0.001")))
         XCTAssertEqual(store.myTasks, viewModel.tasks)
     }
 
@@ -53,7 +53,7 @@ final class MyTasksViewModelTests: XCTestCase {
     // MARK: - Verification
 
     func testVerifiedPhotoRemovesTaskAndPaysOutItsReward() async {
-        let task = makeTask(price: .usd(dec("18.90")))
+        let task = makeTask(price: .usd(dec(text: "18.90")))
         store.myTasks = [task]
         let (viewModel, verifier) = makeViewModel(results: [.success(true)])
         viewModel.loadTasks()

@@ -21,7 +21,7 @@ final class MarketplaceViewModelTests: XCTestCase {
         viewModel.loadTasks()
 
         XCTAssertEqual(viewModel.tasks.map(\.title), ["Fix broken window", "Mow the lawn", "Assemble IKEA Desk"])
-        XCTAssertEqual(viewModel.tasks.map(\.price), [.sol(dec("0.05")), .sol(dec("0.02")), .sol(dec("0.03"))])
+        XCTAssertEqual(viewModel.tasks.map(\.price), [.sol(dec(text: "0.05")), .sol(dec(text: "0.02")), .sol(dec(text: "0.03"))])
         XCTAssertTrue(viewModel.tasks.allSatisfy { $0.dueDate > now })
         XCTAssertEqual(store.marketplace, viewModel.tasks)
     }
@@ -38,7 +38,7 @@ final class MarketplaceViewModelTests: XCTestCase {
     // MARK: - Bidding
 
     func testBidBelowPriceUpdatesPriceMarksBidderAndCallsWallet() async {
-        let task = makeTask(price: .usd(dec("10.00")), from: now, onChainTaskID: 7)
+        let task = makeTask(price: .usd(dec(text: "10.00")), from: now, onChainTaskID: 7)
         store.marketplace = [task]
         viewModel.loadTasks()
         viewModel.select(task: task)
@@ -47,7 +47,7 @@ final class MarketplaceViewModelTests: XCTestCase {
         viewModel.placeBid()
         await waitUntil { !wallet.bidCalls.isEmpty }
 
-        XCTAssertEqual(viewModel.tasks.first?.price, .usd(dec("9.45")))
+        XCTAssertEqual(viewModel.tasks.first?.price, .usd(dec(text: "9.45")))
         XCTAssertEqual(viewModel.tasks.first?.isUserLastBidder, true)
         XCTAssertEqual(store.marketplace, viewModel.tasks)
         XCTAssertNil(viewModel.selectedTask)
@@ -55,7 +55,7 @@ final class MarketplaceViewModelTests: XCTestCase {
     }
 
     func testBidOnSOLPricedTaskComparesInUSD() {
-        let task = makeTask(price: .sol(dec("0.05")), from: now)
+        let task = makeTask(price: .sol(dec(text: "0.05")), from: now)
         store.marketplace = [task]
         viewModel.loadTasks()
         viewModel.select(task: task)
@@ -63,12 +63,12 @@ final class MarketplaceViewModelTests: XCTestCase {
 
         viewModel.placeBid()
 
-        XCTAssertEqual(viewModel.tasks.first?.price, .usd(dec("9.44")))
+        XCTAssertEqual(viewModel.tasks.first?.price, .usd(dec(text: "9.44")))
         XCTAssertFalse(viewModel.showsBidError)
     }
 
     func testBidEqualToPriceIsRejectedAndChangesNothing() async {
-        let task = makeTask(price: .sol(dec("0.05")), from: now)
+        let task = makeTask(price: .sol(dec(text: "0.05")), from: now)
         store.marketplace = [task]
         viewModel.loadTasks()
         viewModel.select(task: task)
@@ -190,14 +190,14 @@ final class MarketplaceViewModelTests: XCTestCase {
         viewModel.loadTasks()
         let due = now.addingTimeInterval(3600)
 
-        let result = await viewModel.publishTask(title: "Paint fence", priceUSD: dec("18.90"), dueDate: due)
+        let result = await viewModel.publishTask(title: "Paint fence", priceUSD: dec(text: "18.90"), dueDate: due)
 
         XCTAssertEqual(result, .published)
         let expectedID = UInt64(now.timeIntervalSince1970)
         XCTAssertEqual(wallet.createCalls, [.init(taskID: expectedID, rewardLamports: 100_000_000, teamID: AppConfig.teamID)])
         XCTAssertEqual(viewModel.tasks.count, 1)
         XCTAssertEqual(viewModel.tasks.first?.title, "Paint fence")
-        XCTAssertEqual(viewModel.tasks.first?.price, .usd(dec("18.90")))
+        XCTAssertEqual(viewModel.tasks.first?.price, .usd(dec(text: "18.90")))
         XCTAssertEqual(viewModel.tasks.first?.dueDate, due)
         XCTAssertEqual(viewModel.tasks.first?.onChainTaskID, expectedID)
         XCTAssertEqual(store.marketplace, viewModel.tasks)
@@ -208,7 +208,7 @@ final class MarketplaceViewModelTests: XCTestCase {
         store.marketplace = []
         viewModel.loadTasks()
 
-        let result = await viewModel.publishTask(title: "Paint fence", priceUSD: dec("18.90"), dueDate: now)
+        let result = await viewModel.publishTask(title: "Paint fence", priceUSD: dec(text: "18.90"), dueDate: now)
 
         XCTAssertEqual(result, .insufficientVault)
         XCTAssertTrue(wallet.createCalls.isEmpty)
@@ -220,7 +220,7 @@ final class MarketplaceViewModelTests: XCTestCase {
         store.marketplace = []
         viewModel.loadTasks()
 
-        let result = await viewModel.publishTask(title: "Paint fence", priceUSD: dec("18.90"), dueDate: now)
+        let result = await viewModel.publishTask(title: "Paint fence", priceUSD: dec(text: "18.90"), dueDate: now)
 
         XCTAssertEqual(result, .published)
     }

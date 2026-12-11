@@ -125,11 +125,11 @@ final class SolanaService: WalletServicing {
     /// A confirmed transaction shows up as a balance change, so poll until one appears.
     private func pollBalancesUntilChange(oldBalance: UInt64, oldVaultBalance: UInt64?) async {
         statusMessage = "Processing..."
-        for _ in 0..<maxBalancePolls {
+        for attempt in 1...maxBalancePolls {
             await loadBalances(updatesStatus: false)
             let walletChanged = balanceLamports != oldBalance
             let vaultChanged = oldVaultBalance.map { vaultBalanceLamports != $0 } ?? false
-            if walletChanged || vaultChanged { return }
+            guard !walletChanged, !vaultChanged, attempt < maxBalancePolls else { return }
 
             try? await Task.sleep(for: balancePollInterval)
             guard !Task.isCancelled else { return }

@@ -132,14 +132,14 @@ enum TestError: Error {
 
 /// Lets queued main-actor work (tasks the ViewModel launched) run until `condition` holds.
 @MainActor
-func waitUntil(_ condition: () -> Bool, file: StaticString = #filePath, line: UInt = #line) async {
+func waitUntil(condition: () -> Bool, file: StaticString = #filePath, line: UInt = #line) async {
     for _ in 0..<200 where !condition() {
         await Task.yield()
     }
     XCTAssertTrue(condition(), "Condition never became true", file: file, line: line)
 }
 
-func makeTask(title: String = "Clean garage", price: TaskPrice = .usd(dec("18.90")),
+func makeTask(title: String = "Clean garage", price: TaskPrice = .usd(dec(text: "18.90")),
               dueIn seconds: TimeInterval = 3600, from now: Date = Date(),
               isUserLastBidder: Bool = false, onChainTaskID: UInt64? = 42) -> TaskItem {
     TaskItem(title: title, price: price, dueDate: now.addingTimeInterval(seconds),
@@ -147,6 +147,6 @@ func makeTask(title: String = "Clean garage", price: TaskPrice = .usd(dec("18.90
 }
 
 /// Exact Decimal from text; float literals pass through Double.
-func dec(_ text: String) -> Decimal {
+func dec(text: String) -> Decimal {
     Decimal(string: text, locale: Locale(identifier: "en_US_POSIX")) ?? .nan
 }
