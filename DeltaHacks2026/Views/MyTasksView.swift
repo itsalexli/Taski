@@ -6,7 +6,7 @@ struct MyTasksView: View {
     @State private var myTasks: [TaskItem] = []
     @State private var selectedTask: TaskItem? = nil
     @State private var userBalance: Double = 1250.00
-    @ObservedObject var solanaService: SolanaService
+    let solanaService: SolanaService
     
     // Timer for countdown
     let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
@@ -44,7 +44,7 @@ struct MyTasksView: View {
                             Image(systemName: "wallet.pass.fill")
                                 .foregroundColor(.green)
                                 .font(.caption)
-                            Text(String(format: "$%.2f (%.2f SOL)", solanaService.balance * 189.0, solanaService.balance))
+                            Text("\(solanaService.balanceSOL * Money.solPriceUSD, format: .currency(code: "USD")) (\(solanaService.balanceSOL, format: .number.precision(.fractionLength(2))) SOL)")
                                 .font(.system(size: 10, weight: .bold, design: .rounded))
                                 .foregroundColor(.white)
                         }
@@ -57,7 +57,7 @@ struct MyTasksView: View {
                     
                     // Refresh Button
                     Button(action: {
-                        Task { await solanaService.updateBalance() }
+                        Task { await solanaService.refreshBalances() }
                     }) {
                         Image(systemName: "arrow.clockwise")
                             .font(.system(size: 16, weight: .bold))
@@ -251,7 +251,8 @@ struct MyTasksView: View {
         
         Task {
             do {
-                let isVerified = try await verifier.verifyTask(title: task.title, image: image)
+                guard let photo = image.verificationJPEGData() else { throw VerificationError.imageEncodingFailed }
+                let isVerified = try await verifier.verify(taskTitle: task.title, photoJPEG: photo)
                 
                 await MainActor.run {
                     isVerifying = false
@@ -352,7 +353,7 @@ struct MyTasksView: View {
         // Final sanity check: Don't allow massive payouts from bugs
         if amountToCheck > 5.0 { amountToCheck = 0.01 }
         
-        solanaService.directPayout(amount: amountToCheck, teamId: 1)
+        Task { await solanaService.payout(lamports: UInt64(amountToCheck * 1_000_000_000), teamID: 1) }
         
         // Remove from myTasks
         if let index = myTasks.firstIndex(where: { $0.id == task.id }) {

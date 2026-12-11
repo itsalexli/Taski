@@ -40,7 +40,7 @@ struct TaskScreen: View {
     @Binding var showTaskScreen: Bool
     
     // Inject Service
-    @ObservedObject var solanaService: SolanaService
+    let solanaService: SolanaService
     
     @State private var tasks: [TaskItem] = []
     @State private var userBalance: Double = 1250.00
@@ -78,7 +78,7 @@ struct TaskScreen: View {
                             Image(systemName: "wallet.pass.fill")
                                 .foregroundColor(.green)
                                 .font(.caption)
-                            Text(String(format: "$%.2f (%.2f SOL)", solanaService.balance * 189.0, solanaService.balance))
+                            Text("\(solanaService.balanceSOL * Money.solPriceUSD, format: .currency(code: "USD")) (\(solanaService.balanceSOL, format: .number.precision(.fractionLength(2))) SOL)")
                                 .font(.system(size: 10, weight: .bold, design: .rounded))
                                 .foregroundColor(.white)
                         }
@@ -88,13 +88,13 @@ struct TaskScreen: View {
                         .clipShape(Capsule())
                         .overlay(Capsule().stroke(Color.green.opacity(0.3), lineWidth: 1))
                         .onTapGesture {
-                            Task { await solanaService.requestAirdrop(amount: 2.0) }
+                            Task { await solanaService.requestAirdrop(lamports: 2_000_000_000) }
                         }
                     }
                     
                     // Refresh Button
                     Button(action: {
-                        Task { await solanaService.updateBalance() }
+                        Task { await solanaService.refreshBalances() }
                     }) {
                         Image(systemName: "arrow.clockwise")
                             .font(.system(size: 16, weight: .bold)) 
@@ -210,7 +210,7 @@ struct TaskScreen: View {
                         VStack(alignment: .trailing) {
                             Text("Your Balance")
                                 .font(.caption).foregroundColor(.gray)
-                            Text(String(format: "$%.2f", solanaService.balance * 189.0))
+                            Text(solanaService.balanceSOL * Money.solPriceUSD, format: .currency(code: "USD"))
                                 .font(.title3).bold().foregroundColor(.white)
                         }
                     }
@@ -362,7 +362,7 @@ struct TaskScreen: View {
             let lamports = UInt64(bidSOL * 1_000_000_000)
             
             if let paramsTaskId = task.onChainTaskId {
-                 solanaService.placeBid(lamports: lamports, taskId: paramsTaskId, teamId: 1)
+                 Task { await solanaService.placeBid(lamports: lamports, taskID: paramsTaskId, teamID: 1) }
             } else {
                  print("Error: No on-chain task ID found for this task.")
             }
@@ -585,7 +585,7 @@ struct TaskRow: View {
 struct AddTaskView: View {
     @Environment(\.dismiss) var dismiss
     @Binding var tasks: [TaskItem]
-    @ObservedObject var solanaService: SolanaService
+    let solanaService: SolanaService
     
     @State private var title = ""
     @State private var price = ""
@@ -712,7 +712,7 @@ struct AddTaskView: View {
         let solAmount = finalPriceUSD / 189.0
         
             // Vault Validation
-        if solAmount > solanaService.vaultBalance {
+        if Decimal(solAmount) > solanaService.vaultBalanceSOL {
             showVaultError = true
             isSaving = false
             return
@@ -729,7 +729,7 @@ struct AddTaskView: View {
         
         Task {
             // Create on blockchain (short 5s auction for demo)
-            let success = await solanaService.createTask(taskId: taskId, rewardLamports: lamports, teamId: 1, auctionDurationSeconds: 5)
+            let success = await solanaService.createTask(taskID: taskId, rewardLamports: lamports, teamID: 1)
             
             await MainActor.run {
                 if success {

@@ -6,7 +6,7 @@ struct ContentView: View {
     @State private var userBalance: Double = 1250.00 // Added state
     
     // Solana Service for blockchain interaction
-    @StateObject private var solanaService = SolanaService()
+    @State private var solanaService = SolanaService()
     @State private var showDepositAlert = false
     @State private var depositAmount: String = ""
     @FocusState private var isInputFocused: Bool
@@ -54,6 +54,7 @@ struct ContentView: View {
             .ignoresSafeArea(.keyboard, edges: .bottom) // Prevent layout warping
             .ignoresSafeArea(edges: .bottom)
         } // End ZStack
+        .task { await solanaService.connect() }
         .onAppear {
             loadPreviewTasks()
             loadUserBalance()
@@ -97,7 +98,7 @@ struct ContentView: View {
                     Text("💳 Wallet")
                         .font(.system(size: 12, weight: .medium, design: .rounded))
                         .foregroundColor(.white.opacity(0.7))
-                    Text(String(format: "$%.2f (%.2f SOL)", solanaService.balance * 189.0, solanaService.balance))
+                    Text("\(solanaService.balanceSOL * Money.solPriceUSD, format: .currency(code: "USD")) (\(solanaService.balanceSOL, format: .number.precision(.fractionLength(2))) SOL)")
                         .font(.system(size: 16, weight: .bold, design: .rounded))
                         .foregroundColor(.white)
                 }
@@ -111,7 +112,7 @@ struct ContentView: View {
                     Text("🔐 Vault")
                         .font(.system(size: 12, weight: .medium, design: .rounded))
                         .foregroundColor(.white.opacity(0.7))
-                    Text(String(format: "$%.2f (%.2f SOL)", solanaService.vaultBalance * 189.0, solanaService.vaultBalance))
+                    Text("\(solanaService.vaultBalanceSOL * Money.solPriceUSD, format: .currency(code: "USD")) (\(solanaService.vaultBalanceSOL, format: .number.precision(.fractionLength(2))) SOL)")
                         .font(.system(size: 16, weight: .bold, design: .rounded))
                         .foregroundColor(.green)
                 }
@@ -166,7 +167,7 @@ struct ContentView: View {
                 // Deposit Button
                 Button(action: {
                     if solEquivalent > 0 {
-                        solanaService.depositSOL(amount: solEquivalent, teamId: 1)
+                        Task { await solanaService.deposit(lamports: UInt64(solEquivalent * 1_000_000_000), teamID: 1) }
                         showDepositAlert = true
                         depositAmount = ""
                         isInputFocused = false
