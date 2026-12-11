@@ -1,41 +1,6 @@
 import SwiftUI
 import Combine
 
-// MARK: - Data Model
-
-struct TaskItem: Identifiable, Codable {
-    var id = UUID()
-    var title: String
-    var price: String
-    var biddingDate: Date
-    var dueDate: Date
-    var isUserLastBidder: Bool = false
-    var onChainTaskId: UInt64? = nil  // Maps to blockchain task
-    
-    // Custom decoding to handle legacy data
-    init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        id = try container.decode(UUID.self, forKey: .id)
-        title = try container.decode(String.self, forKey: .title)
-        price = try container.decode(String.self, forKey: .price)
-        biddingDate = try container.decode(Date.self, forKey: .biddingDate)
-        dueDate = try container.decode(Date.self, forKey: .dueDate)
-        isUserLastBidder = try container.decodeIfPresent(Bool.self, forKey: .isUserLastBidder) ?? false
-        onChainTaskId = try container.decodeIfPresent(UInt64.self, forKey: .onChainTaskId)
-    }
-    
-    // Memberwise init needed since we added custom init
-    init(id: UUID = UUID(), title: String, price: String, biddingDate: Date, dueDate: Date, isUserLastBidder: Bool = false, onChainTaskId: UInt64? = nil) {
-        self.id = id
-        self.title = title
-        self.price = price
-        self.biddingDate = biddingDate
-        self.dueDate = dueDate
-        self.isUserLastBidder = isUserLastBidder
-        self.onChainTaskId = onChainTaskId
-    }
-}
-
 struct TaskScreen: View {
     @Binding var showTaskScreen: Bool
     
@@ -198,11 +163,10 @@ struct TaskScreen: View {
                         VStack(alignment: .leading) {
                             Text("Current Price")
                                 .font(.caption).foregroundColor(.gray)
-                            let components = getPriceComponents(task.price)
                             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                                Text(components.usd)
+                                Text(task.price.usdAmount, format: .currency(code: "USD"))
                                     .font(.title3).bold().foregroundColor(.green)
-                                Text(components.sol)
+                                Text("(\(task.price.solAmount, format: .number.precision(.fractionLength(task.price.solFractionDigits))) SOL)")
                                     .font(.caption).foregroundColor(.gray)
                             }
                         }
@@ -296,35 +260,6 @@ struct TaskScreen: View {
         }
     }
     
-    // Helper to separate USD and SOL components
-    func getPriceComponents(_ priceString: String) -> (usd: String, sol: String) {
-        // Case 1: Stored as SOL (Legacy/Default) -> "0.05 SOL"
-        if priceString.hasSuffix("SOL") {
-            let clean = priceString.replacingOccurrences(of: " SOL", with: "")
-            guard let solAmount = Double(clean) else { return (priceString, "") }
-            let usdAmount = solAmount * 189.0
-            return (String(format: "$%.2f", usdAmount), String(format: "(%.2f SOL)", solAmount))
-        }
-        
-        // Case 2: Stored as USD (New Bid) -> "$3.00"
-        let clean = priceString.replacingOccurrences(of: "$", with: "")
-        guard let usdAmount = Double(clean) else { return (priceString, "") }
-        
-        let solAmount = usdAmount / 189.0
-        return (String(format: "$%.2f", usdAmount), String(format: "(%.4f SOL)", solAmount))
-    }
-    
-    // Helper used for logic checks
-    func parsePriceToSol(_ priceString: String) -> Double {
-        if priceString.hasSuffix("SOL") {
-             let clean = priceString.replacingOccurrences(of: " SOL", with: "")
-             return Double(clean) ?? 0.0
-        } else {
-             let clean = priceString.replacingOccurrences(of: "$", with: "")
-             let usd = Double(clean) ?? 0.0
-             return usd / 189.0
-        }
-    }
     
     // MARK: - Logic & Helpers
     func filterDecimalInput(newValue: String, binding: Binding<String>) {
@@ -352,7 +287,7 @@ struct TaskScreen: View {
         
         // Logic: Compare in SOL (normalized)
         let bidSOL = bidUSD / 189.0
-        let currentPriceSOL = parsePriceToSol(task.price)
+        let currentPriceSOL = NSDecimalNumber(decimal: task.price.solAmount).doubleValue
         
         if bidSOL < currentPriceSOL {
             // Update Price: Store EXACT USD value input by user
@@ -361,7 +296,7 @@ struct TaskScreen: View {
             // Blockchain Call (using SOL value)
             let lamports = UInt64(bidSOL * 1_000_000_000)
             
-            if let paramsTaskId = task.onChainTaskId {
+            if let paramsTaskId = task.onChainTaskID {
                  Task { await solanaService.placeBid(lamports: lamports, taskID: paramsTaskId, teamID: 1) }
             } else {
                  print("Error: No on-chain task ID found for this task.")
@@ -374,7 +309,7 @@ struct TaskScreen: View {
     func updateTask(taskID: UUID, newPriceUSD: Double, isLastBidder: Bool) {
         if let index = tasks.firstIndex(where: { $0.id == taskID }) {
             // Store exactly "$3.00"
-            tasks[index].price = String(format: "$%.2f", newPriceUSD)
+            tasks[index].price = .usd(Decimal(string: String(format: "%.2f", newPriceUSD)) ?? 0)
             tasks[index].isUserLastBidder = isLastBidder
         }
         if let encoded = try? JSONEncoder().encode(tasks) {
@@ -437,9 +372,9 @@ struct TaskScreen: View {
         } else {
             // NOTE: Fallback defaults if decode fails or empty
             tasks = [
-                TaskItem(title: "Fix broken window", price: "0.05 SOL", biddingDate: Date(), dueDate: Date().addingTimeInterval(86400 * 2 + 3600)),
-                TaskItem(title: "Mow the lawn", price: "0.02 SOL", biddingDate: Date(), dueDate: Date().addingTimeInterval(86400 * 1 + 1800)),
-                TaskItem(title: "Assemble IKEA Desk", price: "0.03 SOL", biddingDate: Date(), dueDate: Date().addingTimeInterval(86400 * 5 + 7200))
+                TaskItem(title: "Fix broken window", price: .sol(0.05), dueDate: Date().addingTimeInterval(86400 * 2 + 3600)),
+                TaskItem(title: "Mow the lawn", price: .sol(0.02), dueDate: Date().addingTimeInterval(86400 * 1 + 1800)),
+                TaskItem(title: "Assemble IKEA Desk", price: .sol(0.03), dueDate: Date().addingTimeInterval(86400 * 5 + 7200))
             ]
             // Save defaults immediately so ContentView can see them
             if let encoded = try? JSONEncoder().encode(tasks) {
@@ -501,12 +436,11 @@ struct TaskRow: View {
                 Spacer()
                 
                 // Price Badge
-                let components = getPriceComponents(task.price)
                 HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text(components.usd)
+                    Text(task.price.usdAmount, format: .currency(code: "USD"))
                         .font(.system(size: 16, weight: .heavy, design: .rounded))
                         .foregroundColor(.black)
-                    Text(components.sol)
+                    Text("(\(task.price.solAmount, format: .number.precision(.fractionLength(task.price.solFractionDigits))) SOL)")
                         .font(.system(size: 11, weight: .regular, design: .rounded))
                         .foregroundColor(.black.opacity(0.6))
                 }
@@ -554,23 +488,6 @@ struct TaskRow: View {
                 )
         )
         .shadow(color: .black.opacity(0.2), radius: 10, x: 0, y: 5)
-    }
-    
-    func getPriceComponents(_ priceString: String) -> (usd: String, sol: String) {
-        // Case 1: Stored as SOL (Legacy/Default) -> "0.05 SOL"
-        if priceString.hasSuffix("SOL") {
-            let clean = priceString.replacingOccurrences(of: " SOL", with: "")
-            guard let solAmount = Double(clean) else { return (priceString, "") }
-            let usdAmount = solAmount * 189.0
-            return (String(format: "$%.2f", usdAmount), String(format: "(%.2f SOL)", solAmount))
-        }
-        
-        // Case 2: Stored as USD (New Bid) -> "$3.00"
-        let clean = priceString.replacingOccurrences(of: "$", with: "")
-        guard let usdAmount = Double(clean) else { return (priceString, "") }
-        
-        let solAmount = usdAmount / 189.0
-        return (String(format: "$%.2f", usdAmount), String(format: "(%.4f SOL)", solAmount))
     }
     
     func getCountdownString(to endDate: Date) -> String {
@@ -733,7 +650,7 @@ struct AddTaskView: View {
             
             await MainActor.run {
                 if success {
-                    let newTask = TaskItem(title: title, price: formattedPrice, biddingDate: Date(), dueDate: dueDate, onChainTaskId: taskId)
+                    let newTask = TaskItem(title: title, price: .usd(Decimal(string: String(format: "%.2f", finalPriceUSD)) ?? 0), dueDate: dueDate, onChainTaskID: taskId)
                     tasks.append(newTask)
                     if let encoded = try? JSONEncoder().encode(tasks) { UserDefaults.standard.set(encoded, forKey: "savedTasks") }
                     

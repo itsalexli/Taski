@@ -151,7 +151,7 @@ struct MyTasksView: View {
                     
                     // Task Value
                     HStack {
-                        Text("Task Value: \(task.price)")
+                        Text("Task Value: \(task.price.storedText)")
                             .foregroundColor(.green)
                             .bold()
                         Spacer()
@@ -285,7 +285,7 @@ struct MyTasksView: View {
         } else {
             // Demo tasks - Task #3 exists on-chain with 0.001 SOL reward
             myTasks = [
-                TaskItem(title: "Blockchain Demo Task", price: "0.001 SOL", biddingDate: Date(), dueDate: Date().addingTimeInterval(-86400), onChainTaskId: 3)
+                TaskItem(title: "Blockchain Demo Task", price: .sol(0.001), dueDate: Date().addingTimeInterval(-86400), onChainTaskID: 3)
             ]
             saveMyTasks()
         }
@@ -334,21 +334,7 @@ struct MyTasksView: View {
         // Safe Payout: Convert USD to SOL if needed
         var amountToCheck = 0.01 // Default safety fallback
         
-        let priceString = task.price
-        
-        if priceString.contains("$") {
-            // It's USD (e.g., "$3.00") -> Convert to SOL
-            let clean = priceString.replacingOccurrences(of: "$", with: "")
-            if let usd = Double(clean) {
-                amountToCheck = usd / 189.0
-            }
-        } else {
-            // It's SOL (e.g., "0.05 SOL")
-            let clean = priceString.replacingOccurrences(of: " SOL", with: "")
-            if let sol = Double(clean) {
-                amountToCheck = sol
-            }
-        }
+        amountToCheck = NSDecimalNumber(decimal: task.price.solAmount).doubleValue
         
         // Final sanity check: Don't allow massive payouts from bugs
         if amountToCheck > 5.0 { amountToCheck = 0.01 }

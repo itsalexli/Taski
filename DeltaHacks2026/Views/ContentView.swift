@@ -296,7 +296,7 @@ struct TaskPreviewCard: View {
                 .lineLimit(2) // Changed from 1 to 2
                 .fixedSize(horizontal: false, vertical: true) // Prevent truncation
             
-            Text(task.price)
+            Text(task.price.storedText)
                 .font(.system(size: 14, weight: .heavy, design: .rounded))
                 .foregroundColor(.green)
             
